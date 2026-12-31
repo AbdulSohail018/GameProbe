@@ -10,6 +10,10 @@ GameProbe is a standalone Python test harness, not a game. Its first target is [
 
 The framework includes native race assertions, private LAN testing, media capture, a local interactive control center and physical GPU telemetry collection. See [native game evidence workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/native-game.yml) for actual run evidence and the individual verdicts in its artifacts. Hosted rendering is software-based, not a physical GPU benchmark. Do not interpret native world-update statistics as displayed FPS.
 
+## Verified real-game evidence
+
+SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. The original LAN logs verify server acceptance and three bots; full race completion was inconclusive. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Original run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53024398062).
+
 ## Capabilities
 
 | Area | Implementation | Boundary |
