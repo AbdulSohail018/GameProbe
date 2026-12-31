@@ -8,7 +8,7 @@ GameProbe is a standalone Python test harness, not a game. Its first target is [
 
 ## Project status
 
-The framework is implemented in an initial MVP. The cross-platform harness CI has passed on the runner branch; see Actions for the latest integrated build. **No actual game FPS measurements, verified gameplay passes or game defects are claimed yet.** Game execution requires a separate installed executable and, for rendered workloads, a suitable desktop/GPU. The optional CI smoke job checks the actual distro game executable when triggered manually.
+The framework includes native race assertions, private LAN testing, media capture, a local interactive control center and physical GPU telemetry collection. See [native game evidence workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/native-game.yml) for actual run evidence and the individual verdicts in its artifacts. Hosted rendering is software-based, not a physical GPU benchmark. Do not interpret native world-update statistics as displayed FPS.
 
 ## Capabilities
 
@@ -38,6 +38,19 @@ flowchart TD
   F --> J[Functional evidence]
   H --> J
 ```
+
+## Interactive QA control center
+
+```bash
+python -m pip install -r requirements-ui.txt
+streamlit run dashboard.py --server.address 127.0.0.1
+```
+
+Open http://localhost:8501. Five tabs provide run history, real test execution, performance analysis, screenshot/video gallery and test plans. No numbers appear until evidence exists.
+
+- [Native evidence workflow and physical GPU capture guide](docs/EVIDENCE_WORKFLOW.md)
+- [Native game workflow runs and downloadable evidence](https://github.com/AbdulSohail018/GameProbe/actions/workflows/native-game.yml)
+- [UI smoke test](https://github.com/AbdulSohail018/GameProbe/actions/workflows/ui.yml)
 
 ## Quick start
 
@@ -127,13 +140,13 @@ docs/                 Test strategy and acceptance cases
 
 Feature branches contain focused conventional commits. Pull requests describe scope, validation and limitations. Merge commits preserve the history. See [pull requests](https://github.com/AbdulSohail018/GameProbe/pulls?q=is%3Apr) and [Actions](https://github.com/AbdulSohail018/GameProbe/actions). Contributions should include tests and explicit evidence status.
 
-## Next validation milestones
+## Remaining hardware and extended validation milestones
 
-1. Run actual game smoke and deterministic AI profile on a supported installation.
+1. Inspect native workflow evidence, then repeat on a reference workstation.
 2. Capture UI templates and execute calibrated functional scenarios.
 3. Collect at least three real rendered captures per preset on fixed hardware.
 4. Execute soak and private network scenarios, and document observed defects only.
-5. Publish sanitized screenshots and benchmark reports; add another independent game adapter.
+5. Publish reviewed gameplay artifacts and physical GPU benchmark reports; add another independent game adapter.
 
 ## License and attribution
 
