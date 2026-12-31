@@ -1,1 +1,140 @@
 # GameProbe
+
+**Automated game QA, performance benchmarking and regression analysis for independently developed PC games.**
+
+[![Harness checks](https://github.com/AbdulSohail018/GameProbe/actions/workflows/tests.yml/badge.svg)](https://github.com/AbdulSohail018/GameProbe/actions/workflows/tests.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+GameProbe is a standalone Python test harness, not a game. Its first target is [SuperTuxKart](https://supertuxkart.net/), an open-source 3D racing game. The goal is to reproduce a game QA engineer's workflow: define expected behavior, execute controlled tests, capture evidence, analyze performance and document regressions.
+
+## Project status
+
+The framework is implemented in an initial MVP. The cross-platform harness CI has passed on the runner branch; see Actions for the latest integrated build. **No actual game FPS measurements, verified gameplay passes or game defects are claimed yet.** Game execution requires a separate installed executable and, for rendered workloads, a suitable desktop/GPU. The optional CI smoke job checks the actual distro game executable when triggered manually.
+
+## Capabilities
+
+| Area | Implementation | Boundary |
+|---|---|---|
+| Functional QA | 20 acceptance cases; keyboard/mouse steps and calibrated visual assertions | UI plans and image templates require local calibration |
+| Process automation | Native launch, logs, timeouts, exit code, CPU/RSS sampling | Clean exit is not gameplay success |
+| Performance | PresentMon legacy CSV import, FPS, slowest 1% FPS, p95/p99 and stutter | GPU counters require external capture |
+| Stress | Repeated bounded scenarios, two-hour profile scenario | No endurance run claimed |
+| Regression | Matched metadata, median FPS comparison, configurable budget | Minimum three runs per build |
+| Reporting | Portable HTML evidence dashboard, defect template | No invented results |
+| CI | Windows/Linux Python matrix, optional native game smoke | Hosted runners are not reference GPU hardware |
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Test case / scenario] --> B[Native process runner]
+  A --> C[Desktop automation]
+  B --> D[SuperTuxKart executable]
+  C --> D
+  B --> E[Logs and CPU/RSS JSON]
+  C --> F[Screenshots and assertions]
+  D --> G[External PresentMon capture]
+  G --> H[Frame metrics and regression analysis]
+  E --> I[HTML evidence report]
+  F --> J[Functional evidence]
+  H --> J
+```
+
+## Quick start
+
+Prerequisites: Python 3.11 or 3.12, Git, an official SuperTuxKart installation (target 1.5), and a desktop for rendered tests. Confirm options using your installed version's help before profile runs. Back up your settings or use a separate OS test profile.
+
+```bash
+git clone https://github.com/AbdulSohail018/GameProbe.git
+cd GameProbe
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+Optional UI dependencies: `python -m pip install -r requirements-gui.txt`.
+
+### Execute the real game
+
+```bash
+python -m gameprobe --exe supertuxkart --scenario SMOKE-01
+python -m gameprobe --exe supertuxkart --scenario AUTO-01
+python -m gameprobe --exe supertuxkart --scenario PT-016
+python -m gameprobe.suite --exe supertuxkart --scenario PT-001 --count 3
+python -m gameprobe.reporting results report.html
+```
+
+On Windows use the full path to supertuxkart.exe in quotes. On Linux the distro executable may be /usr/games/supertuxkart. The report is a local HTML file. Each run creates a unique evidence directory. Exit codes: 0 PASS, 1 FAIL, 2 BLOCKED, 3 INCONCLUSIVE. Non-smoke process runs intentionally remain INCONCLUSIVE until gameplay or performance evidence is independently asserted.
+
+### Functional testing
+
+See [20 functional cases](docs/FUNCTIONAL_CASES.md). Capture a reference template from a known correct game state at your test resolution; place the game in the foreground and calibrate keys/coordinates. Only use automation in offline games or private authorized sessions. PyAutoGUI's corner fail-safe remains enabled.
+
+```python
+from gameprobe.desktop import execute_steps
+plan = [
+    {"action": "wait", "seconds": 2},
+    {"action": "assert_image", "template": "templates/main_menu.png"},
+]
+print(execute_steps(plan, "results/menu-check"))
+```
+
+This example assumes you have already launched the game and captured the template. Add calibrated inputs and assertion steps for each case; a template match proves visual similarity, not physical correctness.
+
+### Performance analysis
+
+Capture a single process/swap chain with [PresentMon](https://github.com/GameTechDev/PresentMon), using a legacy CSV export with Application, ProcessID, SwapChainAddress and MsBetweenPresents fields. Keep VSync, graphics preset, resolution and hardware fixed.
+
+```python
+from gameprobe.performance import read_presentmon, assess
+metrics = read_presentmon("capture.csv", "supertuxkart.exe", warmup_seconds=5)
+print(metrics, assess(metrics))
+```
+
+Average FPS = 1000 / mean frame interval in milliseconds. Slowest 1% FPS = 1000 / mean of the slowest 1% of intervals. Percentiles use nearest rank. These are present intervals, not necessarily displayed frames. Default targets: 60 FPS, 45 slowest 1% FPS and p95 <= 25 ms. These are proposed budgets, not official game requirements.
+
+Use gameprobe.regression.compare with two dictionaries containing game_version_family, scenario, hardware, driver, resolution, preset, capture_method and fps_runs. The default gate flags more than 10% median FPS loss; three repeated runs per build are required.
+
+## Test plan and evidence
+
+- [QA strategy and measurement protocol](docs/TEST_STRATEGY.md)
+- [Functional acceptance cases](docs/FUNCTIONAL_CASES.md)
+- [Performance and stability cases](docs/PERFORMANCE_CASES.md)
+- [Defect reporting template](.github/ISSUE_TEMPLATE/game_defect.md)
+
+Each execution produces result.json and, when launch succeeds, game.log. UI plans produce screenshots and functional.json. Record hardware and graphics settings with each benchmark. Do not publish private logs or captured personal information.
+
+| Verdict | Meaning |
+|---|---|
+| PASS | A stated assertion is supported by evidence |
+| FAIL | An assertion or performance budget is violated |
+| BLOCKED | Prerequisite missing |
+| INCONCLUSIVE | Insufficient evidence |
+| NOT_RUN | Planned but not executed |
+
+## Repository layout
+
+```text
+gameprobe/            Runner, scenarios, UI, metrics, regression, reporting
+tests/                Harness tests with synthetic fixtures
+docs/                 Test strategy and acceptance cases
+.github/workflows/    Cross-platform automated checks and native smoke job
+.github/ISSUE_TEMPLATE/ Reproducible defect report
+```
+
+## Engineering workflow
+
+Feature branches contain focused conventional commits. Pull requests describe scope, validation and limitations. Merge commits preserve the history. See [pull requests](https://github.com/AbdulSohail018/GameProbe/pulls?q=is%3Apr) and [Actions](https://github.com/AbdulSohail018/GameProbe/actions). Contributions should include tests and explicit evidence status.
+
+## Next validation milestones
+
+1. Run actual game smoke and deterministic AI profile on a supported installation.
+2. Capture UI templates and execute calibrated functional scenarios.
+3. Collect at least three real rendered captures per preset on fixed hardware.
+4. Execute soak and private network scenarios, and document observed defects only.
+5. Publish sanitized screenshots and benchmark reports; add another independent game adapter.
+
+## License and attribution
+
+GameProbe is MIT-licensed. SuperTuxKart and its assets are not bundled and retain their own licenses. GameProbe is an independent project, not affiliated with the game developers or PresentMon.
