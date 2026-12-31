@@ -11,6 +11,10 @@ from gameprobe.native import profile
 from gameprobe.multiplayer import test_lan
 from gameprobe.performance import read_presentmon, assess
 from gameprobe.regression import compare
+from gameprobe.capture import capture
+from gameprobe.desktop import execute_steps
+import time
+import os
 
 ROOT=Path('results').resolve()
 ROOT.mkdir(exist_ok=True)
@@ -71,7 +75,36 @@ with execute:
     if 'last_run' in st.session_state:
         r=st.session_state['last_run']
         st.write(r['status'],r['reason'])
+    st.divider()
+    st.subheader('Calibrated functional plan')
+    st.caption('Use matching reference images and an isolated game desktop. The automation controls the foreground window; switch focus to the game during the five-second delay.')
+    plan_file=st.file_uploader('Upload a calibrated keyboard / mouse plan (JSON list)',type=['json'],key='ui-plan')
+    if st.button('Execute visual assertions',disabled=not allowed or plan_file is None):
+        try:
+            steps=json.load(plan_file)
+            if not isinstance(steps,list) or not steps: raise ValueError('Plan must be a nonempty JSON list')
+            target=ROOT/('visual-'+uuid4().hex[:12])
+            with st.spinner('Switch focus to the game now.'):
+                time.sleep(5)
+                r=execute_steps(steps,target)
+            record={**r,'scenario':'Calibrated functional visual plan','reason':'Visual template assertions; review evidence'}
+            (target/'result.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
+            st.session_state['last_run']=record
+            st.rerun()
+        except (ValueError,KeyError,OSError,ImportError) as e: st.error(str(e))
 with perf:
+    st.subheader('Capture a real Windows game process')
+    st.caption('Start the game first and enter the repeatable scene. PresentMon 2.x console must already be installed. NVIDIA counters are optional and device-wide.')
+    pm=st.text_input('PresentMon console executable path',key='pm')
+    proc=st.text_input('Capture process','supertuxkart.exe',key='capture-process')
+    duration=st.number_input('Capture seconds',min_value=10,max_value=600,value=60)
+    if os.name!='nt': st.info('Timed PresentMon capture requires Windows; imported traces can be analyzed on any OS.')
+    if st.button('Capture frame and GPU telemetry',disabled=os.name!='nt' or not pm or not allowed):
+        with st.spinner('Collecting real frame intervals and available GPU counters.'):
+            record=capture(pm,proc,ROOT/('capture-'+uuid4().hex[:12]),int(duration))
+        st.session_state['last_run']=record
+        st.rerun()
+    st.divider()
     st.subheader('Measured frame pacing')
     st.caption('PresentMon legacy CSV; one process and swap chain. Present intervals are not displayed frame guarantees.')
     trace=st.file_uploader('Upload actual PresentMon CSV',type=['csv'])
