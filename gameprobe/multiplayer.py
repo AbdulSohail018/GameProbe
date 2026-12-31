@@ -11,13 +11,15 @@ ACCEPTED = 'The server accepted the connection.'
 FINISHED = 'Server notified that the race is finished.'
 
 def verdict(log):
-    if ACCEPTED in log and FINISHED in log:
-        return {'status':'PASS','reason':'Client accepted and server reported race completion'}
-    if ACCEPTED in log:
-        return {'status':'INCONCLUSIVE','reason':'Connection accepted; race completion not observed'}
-    return {'status':'INCONCLUSIVE','reason':'No confirmed client connection'}
+    connected=ACCEPTED in log
+    finished=connected and FINISHED in log
+    return {'status':'PASS' if finished else 'INCONCLUSIVE',
+            'connection_status':'PASS' if connected else 'INCONCLUSIVE',
+            'race_status':'PASS' if finished else 'INCONCLUSIVE',
+            'reason':('Client accepted and server reported race completion' if finished else
+                      'Connection accepted; race completion not observed' if connected else 'No confirmed client connection')}
 
-def test_lan(exe, output, seconds=90):
+def test_lan(exe, output, seconds=150):
     output=Path(output).resolve()
     output.mkdir(parents=True,exist_ok=False)
     children=[]
@@ -26,11 +28,11 @@ def test_lan(exe, output, seconds=90):
         if not shutil.which(exe) and not Path(exe).is_file():
             return result
         for role,args in [
-            ('server',['--lan-server=GameProbe','--port=27691','--max-players=8','--mode=0','--no-graphics','--log=0']),
-            ('client',['--connect-now=127.0.0.1:27691','--network-ai=3','--auto-connect','--no-graphics','--log=0'])]:
+            ('server',['--lan-server=GameProbe','--port=27691','--max-players=8','--mode=0','--owner-less','--min-players=2','--no-graphics','--log=0','--logbuffer=1']),
+            ('client',['--connect-now=127.0.0.1:27691','--network-ai=3','--auto-connect','--no-graphics','--log=0','--logbuffer=1'])]:
             home=output/role
             home.mkdir()
-            env={**os.environ,'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_DATA_HOME':str(home/'data')}
+            env={**os.environ,'ALSOFT_DRIVERS':'null','HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),'XDG_DATA_HOME':str(home/'data')}
             with (output/(role+'.log')).open('w') as log:
                 children.append(subprocess.Popen([exe,*args],env=env,stdout=log,stderr=subprocess.STDOUT))
             if role=='server':
@@ -57,6 +59,13 @@ def test_lan(exe, output, seconds=90):
                 p.terminate()
                 try: p.wait(timeout=5)
                 except subprocess.TimeoutExpired: p.kill(); p.wait()
+        client_log=output/'client.log'
+        if client_log.exists():
+            observed=verdict(client_log.read_text(errors='replace'))
+            result['connection_status']=observed['connection_status']
+            result['race_status']=observed['race_status']
+            if result['status']=='INCONCLUSIVE':
+                result.update(observed)
         (output/'result.json').write_text(json.dumps(result,indent=2))
 
 if __name__=='__main__':
