@@ -21,6 +21,12 @@ python -m gameprobe.gpu --output results/gpu.csv --seconds 90
 4. Run a native replay benchmark (STK 1.5) or deterministic rendered race with the same settings. Keep recording and benchmarking separate; capture overhead affects metrics.
 5. Import both CSVs into Performance lab. Repeat at least three times. GPU CSV is device-wide, not per-process attribution. AMD/Intel require their vendor tools; no GPU data is manufactured if unavailable.
 
+For a combined timed capture with the PresentMon 2.x console, launch the game and enter a repeatable rendered scene first, then run (use the full path to the downloaded console executable):
+```powershell
+python -m gameprobe.capture --presentmon "C:\Tools\PresentMon.exe" --process supertuxkart.exe --output results/gpu-run-01 --seconds 60
+```
+This creates raw frame CSV, optional NVIDIA telemetry, capture log and a budget verdict. Use a unique output directory for each repetition. Record GPU identity and verify hardware acceleration separately; a frame CSV alone cannot prove physical GPU rendering.
+
 ## Multiplayer
 The LAN test starts a local server and a separate AI client, each with an isolated profile on Linux. It looks for game-native connection acceptance and race completion messages. It stops both processes when finished or timed out. Do not run on public servers; reserve UDP port 27691 on an isolated test host. This test does not validate reconnect, network impairment or player fairness.
 
