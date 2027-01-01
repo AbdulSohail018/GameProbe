@@ -1,0 +1,30 @@
+name: Multi-game native smoke
+on:
+  push:
+    paths: ['gameprobe/adapters.py','.github/workflows/game-adapters.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: openarena
+            package: openarena-server
+          - game: luanti
+            package: minetest-server minetest-data
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ${{ matrix.package }}
+      - run: |
+          export PATH="$PATH:/usr/games"
+          python3 -m gameprobe.adapters ${{ matrix.game }} --output results/${{ matrix.game }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-${{ matrix.game }}
+          path: results/
