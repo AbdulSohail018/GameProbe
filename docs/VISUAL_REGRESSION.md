@@ -1,0 +1,2 @@
+# Visual regression
+Install Pillow and NumPy. Run `python -m gameprobe.visual_regression reference.png candidate.png results/visual --mask valid-region.png`. Omit mask if all pixels are valid. White pixels in the mask are included. Review heatmap, metrics and SHA-256 reference identity. Use identical scene, camera, timing, preset and resolution, and approved baselines. Different gameplay timestamps demonstrate sensitivity, not a product defect. The workflow imports real game screenshots; synthetic fixtures verify expected algorithm behavior.
