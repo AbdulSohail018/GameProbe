@@ -12,7 +12,13 @@
 | Multiplayer race completion | Initial run did not observe completion; server rejected client start-selection request | INCONCLUSIVE |
 | Physical GPU benchmark | Mesa llvmpipe; GLX explicitly reported no acceleration | BLOCKED |
 
-The initial machine-readable LAN result was INCONCLUSIVE and incorrectly omitted the connection confirmation, which was present in the flushed client log. A follow-up change enables ownerless selection and evaluates the final flushed log; it must be retested before claiming the full multiplayer race passes.
+The initial machine-readable LAN result was INCONCLUSIVE and incorrectly omitted the connection confirmation, which was present in the flushed client log. A follow-up change enables ownerless selection and evaluates the final flushed log; the retest below confirms the full race passes.
+
+## Retest — successful on two separate executions
+
+The ownerless server and final-log parsing fix was validated in [retest 53025090197](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025090197) and [integrated main run 53025258147](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147). Both logs report headless PASS, rendered PASS and private LAN PASS (connection_status PASS, race_status PASS). The initial inconclusive result above is preserved as historical evidence, not current status.
+
+[Download integrated run artifacts](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147/artifacts/18354753282).
 
 ## Media
 
