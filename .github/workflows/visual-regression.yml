@@ -1,0 +1,33 @@
+name: Visual comparison validation
+on:
+  push:
+    paths: ['gameprobe/visual_regression.py','tests/test_visual_regression.py','.github/workflows/visual-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy pytest
+      - run: python -m pytest tests/test_visual_regression.py -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-game-evidence
+          run-id: 53025258147
+          github-token: ${{ github.token }}
+          path: captured
+      - run: |
+          python -m gameprobe.visual_regression captured/media/frame-5.png captured/media/frame-5.png visual-evidence/same
+          python -m gameprobe.visual_regression captured/media/frame-5.png captured/media/frame-6.png visual-evidence/different || test "$?" -eq 1
+          echo "Different gameplay times are a sensitivity demonstration, not a rendering regression."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-comparison-evidence
+          path: visual-evidence/
