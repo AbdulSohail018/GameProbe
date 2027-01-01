@@ -36,6 +36,17 @@ The UI, CLI and CI orchestrate native game execution, keyboard/mouse automation 
 
 ## Interactive QA control center
 
+### Recorded UI walkthrough
+
+The following animation is a recording of the actual Streamlit dashboard populated with the three successful SuperTuxKart runs from [integrated native validation](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147). It navigates the run history, execution controls, performance lab, media gallery and test plans.
+
+[![GameProbe real dashboard walkthrough](https://raw.githubusercontent.com/AbdulSohail018/GameProbe/refs/heads/media/ui-demo/docs/media/dashboard.gif)](https://github.com/AbdulSohail018/GameProbe/blob/media/ui-demo/docs/media/dashboard.mp4)
+
+**[Watch / download the full 1280 × 800 MP4](https://raw.githubusercontent.com/AbdulSohail018/GameProbe/refs/heads/media/ui-demo/docs/media/dashboard.mp4)** · [Recording workflow and original artifacts](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208497999)
+
+This UI walkthrough shows recorded software-rendered game evidence. It does not imply physical GPU benchmark completion.
+
+
 ```bash
 python -m pip install -r requirements-ui.txt
 streamlit run dashboard.py --server.address 127.0.0.1
