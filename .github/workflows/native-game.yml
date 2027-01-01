@@ -45,3 +45,6 @@ jobs:
           name: native-game-evidence
           path: results/
           retention-days: 30
+      - name: Enforce native game assertions
+        if: always()
+        run: python -m gameprobe.quality results headless rendered lan
