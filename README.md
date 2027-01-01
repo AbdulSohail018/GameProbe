@@ -43,7 +43,7 @@ The visual comparison is a sensitivity demonstration, not a confirmed rendering 
 - [Exploration](docs/EXPLORATION.md) — deterministic state-graph search and calibrated observations; not a trained AI player.
 - [Defect workflow](docs/DEFECT_MANAGEMENT.md) — repeatability checks, hashed evidence, operator-approved issue creation and retest records.
 - [Local API and worker](docs/V2_LOCAL_CONTROLLER.md) — SQLite queue, cancellation and WebSocket telemetry.
-- [React video workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/react-recording.yml) — recorded browser walkthrough artifacts.
+- [React video walkthrough](https://github.com/AbdulSohail018/GameProbe/actions/runs/53211443180/artifacts/18430256735) — actual browser recording and screenshot, with the read-only queue assertion passed.
 
 ## Capabilities
 
