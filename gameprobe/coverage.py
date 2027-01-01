@@ -40,20 +40,21 @@ def kart_rows(log):
         if len(fields)<17:
             continue
         try:
-            # Some kart names contain spaces. Parse fixed numeric suffix.
-            tail=fields[-16:]
-            vals=[float(x) for x in tail]
-            rows.append({'kart':' '.join(fields[:-16]),'start':int(vals[0]),
+            # STK 1.4 emits an extra off-track counter after the advertised columns.
+            # Locate the first pair of integer positions, then read named fields.
+            start=next(i for i in range(1,len(fields)-15) if fields[i].isdigit() and fields[i+1].isdigit())
+            vals=[float(x) for x in fields[start:start+16]]
+            rows.append({'kart':' '.join(fields[:start]),'start':int(vals[0]),
                          'finish':int(vals[1]),'time':vals[2],'avg_speed':vals[3],
                          'top_speed':vals[4],'bonus_count':int(vals[11])})
-        except (ValueError,OverflowError):
+        except (ValueError,OverflowError,StopIteration):
             continue
     return rows
 
 def evaluate(profile_log, native, lan):
     ledger={k:{'case':v,'status':'NOT_RUN','reason':'Requires calibrated visual or manual assertion'} for k,v in CASES.items()}
     rows=kart_rows(profile_log)
-    if native.get('status')=='PASS' and len(rows)>=2 and all(x['time']>0 and x['avg_speed']>0 for x in rows):
+    if native.get('status')=='PASS' and len(rows)>=2 and all(x['time']>0 and x['avg_speed']>0 for x in rows) and {x['start'] for x in rows}=={x['finish'] for x in rows}==set(range(1,len(rows)+1)):
         ledger['FT-017'].update(status='PASS',reason=f'{len(rows)} AI kart profiles show positive progression',evidence=rows)
     elif native.get('status')=='PASS':
         ledger['FT-017'].update(status='INCONCLUSIVE',reason='Profile completed but per-kart progression data unavailable')
