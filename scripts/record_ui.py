@@ -10,7 +10,9 @@ with sync_playwright() as p:
     page=ctx.new_page()
     page.goto("http://127.0.0.1:8501",wait_until="domcontentloaded")
     page.get_by_text("GameProbe / QA Control Center",exact=True).wait_for(timeout=60000)
-    page.get_by_text("Private LAN AI race",exact=True).first.wait_for(timeout=30000)
+    page.get_by_role("tab",name="Run history",exact=True).wait_for(timeout=30000)
+    page.get_by_text("Private LAN AI race",exact=True).first.wait_for(state="attached",timeout=30000)
+    assert page.get_by_test_id("stException").count()==0
     page.wait_for_timeout(1800)
     page.screenshot(path=str(root/"dashboard.png"))
     for tab in ["Execute tests","Performance lab","Evidence gallery","Test plans","Run history"]:
