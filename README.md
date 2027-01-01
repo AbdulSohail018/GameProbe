@@ -12,7 +12,7 @@ The framework includes native race assertions, private LAN testing, media captur
 
 ## Verified real-game evidence
 
-SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. The original LAN logs verify server acceptance and three bots; full race completion was inconclusive. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Original run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53024398062).
+SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. Two independent retests confirmed private LAN connection and race completion. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Latest integrated run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147).
 
 ## Capabilities
 
@@ -28,20 +28,11 @@ SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profil
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  A[Test case / scenario] --> B[Native process runner]
-  A --> C[Desktop automation]
-  B --> D[SuperTuxKart executable]
-  C --> D
-  B --> E[Logs and CPU/RSS JSON]
-  C --> F[Screenshots and assertions]
-  D --> G[External PresentMon capture]
-  G --> H[Frame metrics and regression analysis]
-  E --> I[HTML evidence report]
-  F --> J[Functional evidence]
-  H --> J
-```
+![GameProbe end-to-end architecture](docs/architecture.svg)
+
+The UI, CLI and CI orchestrate native game execution, keyboard/mouse automation and isolated multiplayer. All process logs, visual assertions, native telemetry, frame traces and media flow into evidence analysis and reporting. The local dashboard and GitHub Actions artifacts present recorded verdicts; physical GPU capture requires a compatible workstation.
+
+[Open architecture diagram](docs/architecture.svg)
 
 ## Interactive QA control center
 
