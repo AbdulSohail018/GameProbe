@@ -1,14 +1,14 @@
 name: Private LAN reliability
 on:
   push:
-    paths: ['gameprobe/network_matrix.py','scripts/network_namespace.sh','.github/workflows/network-matrix.yml']
+    paths: ['gameprobe/network_matrix.py','gameprobe/reconnect.py','scripts/network_namespace.sh','.github/workflows/network-matrix.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   lan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y supertuxkart iproute2
