@@ -1,5 +1,7 @@
 # Functional test matrix
 
+[Latest reviewed execution results](FUNCTIONAL_EXECUTION.md) — see individual PASS / INCONCLUSIVE / NOT_RUN verdicts and links to captured evidence.
+
 Run on an isolated local game profile using SuperTuxKart. Default status for every case is NOT_RUN until recorded. For each case retain video or screenshots, observed behavior, game version, OS, steps and verdict. Cases involving a network require a private server.
 
 | ID | Preconditions | Steps | Expected |
