@@ -1,0 +1,22 @@
+name: LAN reconnect validation
+on:
+  push:
+    branches: ['feature/functional-coverage']
+    paths: ['gameprobe/reconnect.py','.github/workflows/reconnect.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconnect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y supertuxkart
+      - run: python3 -m gameprobe.reconnect --output reconnect-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reconnect-evidence
+          path: reconnect-evidence/
+          retention-days: 90
