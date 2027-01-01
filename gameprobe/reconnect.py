@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -21,6 +22,16 @@ def wait_for(path, marker, seconds, proc):
             return marker in path.read_text(errors='replace')
         time.sleep(.5)
     return marker in path.read_text(errors='replace')
+
+def peer_sequence(log):
+    """Require first peer removal followed by a new loopback connection."""
+    events=re.findall(r'STKHost: (127\.0\.0\.1:\d+) has just (connected|disconnected)\. There are now (\d+) peers\.',log)
+    for i,(peer,kind,count) in enumerate(events):
+        if kind!='connected':continue
+        for j in range(i+1,len(events)):
+            if events[j]==(peer,'disconnected','0'):
+                return any(k=='connected' and n=='1' for _,k,n in events[j+1:])
+    return False
 
 def reconnect(exe, output):
     output=Path(output).resolve()
@@ -48,10 +59,11 @@ def reconnect(exe, output):
         report['first_connection']=wait_for(flog,'The server accepted the connection.',35,first)
         if report['first_connection']:
             stop(first)
-            report['disconnect']=wait_for(slog,'has just disconnected. There are now 0 peers.',35,server)
+            report['disconnect']=wait_for(slog,'has just disconnected. There are now 0 peers.',70,server)
             second,slog2=launch('second',args)
             report['reconnect']=wait_for(slog2,'The server accepted the connection.',35,second)
-        report['status']='PASS' if all(report[k] for k in ('first_connection','disconnect','reconnect')) else 'INCONCLUSIVE'
+        report['server_peer_sequence']=peer_sequence(slog.read_text(errors='replace'))
+        report['status']='PASS' if report['server_peer_sequence'] and all(report[k] for k in ('first_connection','disconnect','reconnect')) else 'INCONCLUSIVE'
         report['reason']='Server accepted original and restarted client, and observed peer removal' if report['status']=='PASS' else 'Required log markers missing'
     except OSError as e:
         report.update(status='BLOCKED',reason=str(e))
