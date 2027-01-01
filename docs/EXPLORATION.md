@@ -1,0 +1,4 @@
+# Exploration agent
+The v2 agent uses deterministic shortest-path planning through an operator-approved game state graph, calibrated screenshot templates and a limited keyboard action set. This is an intelligent search baseline, not a trained or LLM-driven gameplay agent.
+
+Graph example: {"menu":{"enter":"race"},"race":{"escape":"menu"}}. Templates menu.png and race.png must be known-good captures from the same game/configuration. Run `python -m gameprobe.agent_session graph.json templates menu race results/explore` with the permitted game foreground. Move the cursor into a screen corner to invoke the PyAutoGUI failsafe. A missing/ambiguous state is inconclusive; raw observations and actions are retained. No real agent gameplay run is claimed until calibrated templates are supplied and the run is executed.
