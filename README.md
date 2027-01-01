@@ -14,6 +14,8 @@ The framework includes native race assertions, private LAN testing, media captur
 
 SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. Two independent retests confirmed private LAN connection and race completion. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Latest integrated run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147).
 
+The extended functional run executed a native one-lap race and recorded real keyboard interactions. [Reviewed case-by-case results](docs/FUNCTIONAL_EXECUTION.md) distinguish six verified passes, four inconclusive cases and ten not-yet-verified cases. [Extended execution and screenshots](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208220836). The dedicated disconnect/reconnect test is separate from the already-passed full LAN race.
+
 ## Capabilities
 
 | Area | Implementation | Boundary |
