@@ -18,7 +18,7 @@ def openarena_args(port):
 def luanti_args(root,port):
     config=root/'server.conf'
     config.write_text('bind_address = 127.0.0.1\nserver_announce = false\ncreative_mode = true\n')
-    return ['--config',str(config),'--world',str(root/'world'),'--gameid','minetest','--port',str(port)]
+    return ['--config',str(config),'--logfile',str(root/'engine.log'),'--world',str(root/'world'),'--gameid','minetest','--port',str(port)]
 
 def quake_query(port):
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
