@@ -1,20 +1,49 @@
-# GameProbe
+# GameProbe v2
 
 **Automated game QA, performance benchmarking and regression analysis for independently developed PC games.**
 
 [![Harness checks](https://github.com/AbdulSohail018/GameProbe/actions/workflows/tests.yml/badge.svg)](https://github.com/AbdulSohail018/GameProbe/actions/workflows/tests.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-GameProbe is a standalone Python test harness, not a game. Its first target is [SuperTuxKart](https://supertuxkart.net/), an open-source 3D racing game. The goal is to reproduce a game QA engineer's workflow: define expected behavior, execute controlled tests, capture evidence, analyze performance and document regressions.
+GameProbe is a standalone Python test harness, not a game. Its original target is [SuperTuxKart](https://supertuxkart.net/), an open-source 3D racing game. The goal is to reproduce a game QA engineer's workflow: define expected behavior, execute controlled tests, capture evidence, analyze performance and document regressions.
+
+## Public demo and measured evidence
+
+[**Open the read-only React control center**](https://gameprobe.vercel.app/) · [Measured benchmark report](docs/BENCHMARK_REPORT.md) · [Local controller setup](docs/V2_LOCAL_CONTROLLER.md)
+
+The public site contains only the portfolio frontend; native execution, authentication, SQLite and the worker remain local. Its evidence is historical, linked to recorded runs. It cannot launch a game on a visitor's computer.
 
 ## Project status
 
-The framework includes native race assertions, private LAN testing, media capture, a local interactive control center and physical GPU telemetry collection. See [native game evidence workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/native-game.yml) for actual run evidence and the individual verdicts in its artifacts. Hosted rendering is software-based, not a physical GPU benchmark. Do not interpret native world-update statistics as displayed FPS.
+The framework now includes SuperTuxKart execution, native OpenArena and Luanti server checks, a strict evidence gate, masked screenshot comparisons, process/thread sampling, a state-graph exploration baseline, defect candidate generation and a React local control center. Physical GPU capture remains a workstation-only prerequisite. See [native game evidence workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/native-game.yml) for actual run evidence and the individual verdicts in its artifacts. Hosted rendering is software-based, not a physical GPU benchmark. Do not interpret native world-update statistics as displayed FPS.
 
 ## Verified real-game evidence
 
 SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. Two independent retests confirmed private LAN connection and race completion. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Latest integrated run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147).
 
 The extended functional run executed a native one-lap race and recorded real keyboard interactions. [Reviewed case-by-case results](docs/FUNCTIONAL_EXECUTION.md) distinguish six verified passes, four inconclusive cases and ten not-yet-verified cases. [Extended execution and screenshots](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208220836). The dedicated disconnect/reconnect test is separate from the already-passed full LAN race.
+
+## V2 verified results
+
+| Check | Actual recorded outcome | Evidence |
+|---|---|---|
+| SuperTuxKart native release gate | PASS: headless, rendered, private LAN | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209654243) |
+| OpenArena server | PASS: real UDP loopback response | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210424922) |
+| Luanti server | PASS: native server listening log | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210424922) |
+| Visual comparison | Same frame 0% changed; different gameplay times 42.94% changed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209940125) |
+| Local controller | Integration and API permission checks passed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210564438) |
+| React dashboard | TypeScript compilation and production build passed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210749646) |
+
+The visual comparison is a sensitivity demonstration, not a confirmed rendering defect. The game adapters verify server readiness rather than client gameplay. The 20 original functional acceptance cases still have 6 reviewed passes, 4 inconclusive outcomes and 10 not run in the original ledger. Forty additional variants are designed, not claimed as passed.
+
+## V2 modules and guides
+
+- [Advanced profiling](docs/PROFILING_V2.md) — measured per-thread CPU, RSS trend and frame-time analysis.
+- [Visual regression](docs/VISUAL_REGRESSION.md) — reference comparison, mask and heatmaps.
+- [Game adapters](docs/GAME_ADAPTERS.md) — independent private server smoke checks.
+- [Exploration](docs/EXPLORATION.md) — deterministic state-graph search and calibrated observations; not a trained AI player.
+- [Defect workflow](docs/DEFECT_MANAGEMENT.md) — repeatability checks, hashed evidence, operator-approved issue creation and retest records.
+- [Local API and worker](docs/V2_LOCAL_CONTROLLER.md) — SQLite queue, cancellation and WebSocket telemetry.
+- [React video workflow](https://github.com/AbdulSohail018/GameProbe/actions/workflows/react-recording.yml) — recorded browser walkthrough artifacts.
 
 ## Capabilities
 
@@ -30,13 +59,15 @@ The extended functional run executed a native one-lap race and recorded real key
 
 ## Architecture
 
-![GameProbe end-to-end architecture](docs/architecture.svg)
+![GameProbe v2 end-to-end architecture](docs/architecture-v2.svg)
 
 The UI, CLI and CI orchestrate native game execution, keyboard/mouse automation and isolated multiplayer. All process logs, visual assertions, native telemetry, frame traces and media flow into evidence analysis and reporting. The local dashboard and GitHub Actions artifacts present recorded verdicts; physical GPU capture requires a compatible workstation.
 
-[Open architecture diagram](docs/architecture.svg)
+[Open v2 architecture diagram](docs/architecture-v2.svg) · [Original architecture](docs/architecture.svg)
 
 ## Interactive QA control center
+
+**V2 React:** see [local setup](docs/V2_LOCAL_CONTROLLER.md) or the [public read-only demo](https://gameprobe.vercel.app/). The original Streamlit interface remains available below.
 
 ### Recorded UI walkthrough
 
@@ -154,7 +185,7 @@ Feature branches contain focused conventional commits. Pull requests describe sc
 2. Capture UI templates and execute calibrated functional scenarios.
 3. Collect at least three real rendered captures per preset on fixed hardware.
 4. Execute soak and private network scenarios, and document observed defects only.
-5. Publish reviewed gameplay artifacts and physical GPU benchmark reports; add another independent game adapter.
+5. Extend the two server-smoke adapters into calibrated client gameplay suites; obtain physical GPU captures and review any reproducible defect candidates.
 
 ## License and attribution
 
