@@ -1,0 +1,35 @@
+name: Extended functional evidence
+on:
+  push:
+    branches: ['feature/functional-coverage']
+    paths: ['.github/workflows/functional-coverage.yml','gameprobe/coverage.py','scripts/visual_session.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y supertuxkart xvfb x11-utils xdotool ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-game-evidence
+          run-id: 53025258147
+          github-token: ${{ github.token }}
+          path: prior-evidence
+      - run: python -m gameprobe.coverage --evidence prior-evidence --output functional-evidence
+      - run: bash scripts/visual_session.sh functional-evidence
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extended-functional-evidence
+          path: functional-evidence/
+          retention-days: 90
