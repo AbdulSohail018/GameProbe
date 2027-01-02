@@ -20,20 +20,21 @@ The framework now includes SuperTuxKart execution, native OpenArena and Luanti s
 
 SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profile completion passed. Two independent retests confirmed private LAN connection and race completion. The hosted renderer was llvmpipe, so a physical GPU benchmark is still blocked. [Detailed evidence report](docs/REAL_GAME_VALIDATION.md) · [Latest integrated run and media artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53025258147).
 
-The extended functional run executed a native one-lap race and recorded real keyboard interactions. [Reviewed case-by-case results](docs/FUNCTIONAL_EXECUTION.md) distinguish six verified passes, four inconclusive cases and ten not-yet-verified cases. [Extended execution and screenshots](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208220836). The dedicated disconnect/reconnect test is separate from the already-passed full LAN race.
+The extended functional run executed a native one-lap race and recorded real keyboard interactions. [Reviewed case-by-case results](docs/FUNCTIONAL_EXECUTION.md) distinguish seven verified passes, four inconclusive cases and nine not-yet-verified cases. [Extended execution and screenshots](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208220836). The dedicated disconnect/reconnect test (FT-019) now passes, including ordered server peer removal and replacement-client acceptance. Concurrent clients and the impaired network matrix also pass. [Network evidence](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451).
 
 ## V2 verified results
 
 | Check | Actual recorded outcome | Evidence |
 |---|---|---|
 | SuperTuxKart native release gate | PASS: headless, rendered, private LAN | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209654243) |
+| Private multiplayer reliability | PASS: concurrent clients 2/2; client restart; impaired clients 2/2; strict gate | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451) |
 | OpenArena server | PASS: real UDP loopback response | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210424922) |
 | Luanti server | PASS: native server listening log | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210424922) |
 | Visual comparison | Same frame 0% changed; different gameplay times 42.94% changed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209940125) |
 | Local controller | Integration and API permission checks passed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210564438) |
 | React dashboard | TypeScript compilation and production build passed | [Run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210749646) |
 
-The visual comparison is a sensitivity demonstration, not a confirmed rendering defect. The game adapters verify server readiness rather than client gameplay. The 20 original functional acceptance cases still have 6 reviewed passes, 4 inconclusive outcomes and 10 not run in the original ledger. Forty additional variants are designed, not claimed as passed.
+The visual comparison is a sensitivity demonstration, not a confirmed rendering defect. The game adapters verify server readiness rather than client gameplay. The 20 original functional acceptance cases have 7 reviewed passes, 4 inconclusive outcomes and 9 not run in the updated ledger. Forty additional variants are designed, not claimed as passed.
 
 ## V2 modules and guides
 
@@ -184,7 +185,7 @@ Feature branches contain focused conventional commits. Pull requests describe sc
 1. Inspect native workflow evidence, then repeat on a reference workstation.
 2. Capture UI templates and execute calibrated functional scenarios.
 3. Collect at least three real rendered captures per preset on fixed hardware.
-4. Execute soak and private network scenarios, and document observed defects only.
+4. Execute extended soak and additional private network scenarios, and document observed defects only.
 5. Extend the two server-smoke adapters into calibrated client gameplay suites; obtain physical GPU captures and review any reproducible defect candidates.
 
 ## License and attribution
