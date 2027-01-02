@@ -16,3 +16,16 @@ python scripts/benchmark_report.py results
 ```
 
 Additional evidence: [strict native gate passed](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209654243), [OpenArena and Luanti smoke passed](https://github.com/AbdulSohail018/GameProbe/actions/runs/53210424922), [real-frame comparison](https://github.com/AbdulSohail018/GameProbe/actions/runs/53209940125). The visual comparison detected 42.94% changed pixels across two different gameplay times; this is sensitivity evidence, not a game regression.
+
+## Private multiplayer reliability
+
+[Verified native run](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451) · [Raw evidence artifact](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451/artifacts/18442168568).
+
+| Scenario | Observed result |
+|---|---|
+| Concurrent independent clients | PASS — 2/2 connected and completed |
+| Client restart (FT-019) | PASS — first acceptance, peer removal, replacement acceptance, healthy server |
+| Isolated impaired network (40 ms delay, 10 ms jitter, 1% configured loss) | PASS — 2/2 connected and completed |
+| Strict final gate | PASS |
+
+These are scenario verdicts, not measurements of actual RTT or packet loss rate. The client restart case does not establish all forms of transient link recovery.

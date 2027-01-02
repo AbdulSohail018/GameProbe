@@ -28,9 +28,9 @@ The table combines automated assertions with manual review of actual screenshots
 | FT-016 | NOT_RUN | Settings persistence across restart not verified. |
 | FT-017 | PASS (native logs) | One-lap profile completed; four kart rows show positive average speed and distinct valid finishing positions. |
 | FT-018 | PASS (native logs) | Integrated LAN run confirms accepted connection and server-reported race completion. |
-| FT-019 | NOT_RUN | Dedicated reconnect test added; check its recorded verdict separately. |
+| FT-019 | PASS | Native client restart: first client accepted, peer removed, replacement accepted in order; server healthy. [Run and logs](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451). |
 | FT-020 | INCONCLUSIVE | User setup screen with Exit game button captured; session was stopped by harness, not UI. |
 
-Current reviewed coverage: **6 PASS, 4 INCONCLUSIVE, 10 NOT_RUN**. No confirmed product defect; do not treat insufficient test evidence as a game failure. This is not a claim of complete functional coverage.
+Current reviewed coverage: **7 PASS, 4 INCONCLUSIVE, 9 NOT_RUN**. No confirmed product defect; do not treat insufficient test evidence as a game failure. This is not a claim of complete functional coverage.
 
 Physical GPU tests remain blocked in the hosted environment; do not infer hardware frame performance from native simulation update rates.
