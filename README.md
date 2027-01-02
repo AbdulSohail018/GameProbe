@@ -1,4 +1,4 @@
-# GameProbe v2
+# GameProbe
 
 **Automated game QA, performance benchmarking and regression analysis for independently developed PC games.**
 
@@ -22,7 +22,7 @@ SuperTuxKart 1.4 was executed in GitHub Actions: headless and rendered AI profil
 
 The extended functional run executed a native one-lap race and recorded real keyboard interactions. [Reviewed case-by-case results](docs/FUNCTIONAL_EXECUTION.md) distinguish seven verified passes, four inconclusive cases and nine not-yet-verified cases. [Extended execution and screenshots](https://github.com/AbdulSohail018/GameProbe/actions/runs/53208220836). The dedicated disconnect/reconnect test (FT-019) now passes, including ordered server peer removal and replacement-client acceptance. Concurrent clients and the impaired network matrix also pass. [Network evidence](https://github.com/AbdulSohail018/GameProbe/actions/runs/53241928451).
 
-## V2 verified results
+## Verified test results
 
 | Check | Actual recorded outcome | Evidence |
 |---|---|---|
@@ -36,7 +36,7 @@ The extended functional run executed a native one-lap race and recorded real key
 
 The visual comparison is a sensitivity demonstration, not a confirmed rendering defect. The game adapters verify server readiness rather than client gameplay. The 20 original functional acceptance cases have 7 reviewed passes, 4 inconclusive outcomes and 9 not run in the updated ledger. Forty additional variants are designed, not claimed as passed.
 
-## V2 modules and guides
+## Modules and guides
 
 - [Advanced profiling](docs/PROFILING_V2.md) — measured per-thread CPU, RSS trend and frame-time analysis.
 - [Visual regression](docs/VISUAL_REGRESSION.md) — reference comparison, mask and heatmaps.
@@ -60,15 +60,15 @@ The visual comparison is a sensitivity demonstration, not a confirmed rendering 
 
 ## Architecture
 
-![GameProbe v2 end-to-end architecture](docs/architecture-v2.svg)
+![GameProbe end-to-end architecture](docs/architecture-v2.svg)
 
 The UI, CLI and CI orchestrate native game execution, keyboard/mouse automation and isolated multiplayer. All process logs, visual assertions, native telemetry, frame traces and media flow into evidence analysis and reporting. The local dashboard and GitHub Actions artifacts present recorded verdicts; physical GPU capture requires a compatible workstation.
 
-[Open v2 architecture diagram](docs/architecture-v2.svg) · [Original architecture](docs/architecture.svg)
+[Open architecture diagram](docs/architecture-v2.svg) · [Original architecture](docs/architecture.svg)
 
 ## Interactive QA control center
 
-**V2 React:** see [local setup](docs/V2_LOCAL_CONTROLLER.md) or the [public read-only demo](https://gameprobe.vercel.app/). The original Streamlit interface remains available below.
+**React dashboard:** see [local setup](docs/V2_LOCAL_CONTROLLER.md) or the [public read-only demo](https://gameprobe.vercel.app/). The original Streamlit interface remains available below.
 
 ### Recorded UI walkthrough
 
